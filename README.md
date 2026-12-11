@@ -5,11 +5,44 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-green)
 
-Model Crew is an [Agent Skill](https://agentskills.io) that gives each kind of
-subagent work (code review, testing, code search) its own model. You answer a
-few questions, and it writes the config into your project. This can lower your
-token costs, because routine work no longer has to run on your most expensive
-model.
+**Stop paying top-tier prices for routine work.**
+
+## Why Model Crew?
+
+Your coding agent often uses your most powerful model for everything. Planning a
+feature needs that power. Searching for a file or running tests usually doesn't,
+yet it can cost the same.
+
+Model Crew gives each job a model that fits it. The strongest model plans and
+makes the decisions, and lighter models do the routine work.
+
+| Without Model Crew | With Model Crew |
+| --- | --- |
+| One expensive model does every job | Each job gets a model that fits it |
+| Searches and test runs use up your top model's budget | Routine work moves to cheaper models |
+| Lighter models are something you set up by hand | You answer a few questions once |
+| Each teammate has their own setup | The setup is in git, so the team shares it |
+
+**What you get**
+
+- **Lower cost:** routine work is billed at lighter-model rates.
+- **More from your limits:** your top model's quota goes to the hard problems.
+- **Faster routine tasks:** lighter models usually answer sooner.
+- **A cleaner main session:** subagents do the reading and report back only the
+  result.
+- **A second pair of eyes:** the reviewer starts fresh, without the assumptions
+  of the model that wrote the code.
+
+How much you save depends on your models, your prices and how much work gets
+delegated. Delegating a very small task can cost more than doing it directly.
+
+**It's for you if** you use a coding agent every day and its cost or usage
+limits matter to you.
+
+## How it fits together
+
+Model Crew is an [Agent Skill](https://agentskills.io). You answer a few
+questions, and it writes the config into your project.
 
 ```
             ┌──────────────────────────────┐
