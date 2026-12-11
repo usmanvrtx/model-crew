@@ -1,0 +1,15 @@
+{
+  "name": "model-crew",
+  "description": "Frontier model coordinates, lighter models run review, testing and investigation subagents. Asks which models, writes project config.",
+  "version": "0.1.0",
+  "author": {
+    "name": "usmanvrtx"
+  },
+  "license": "MIT",
+  "keywords": [
+    "subagents",
+    "models",
+    "cost",
+    "agent-skills"
+  ]
+}

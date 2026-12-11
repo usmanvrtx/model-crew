@@ -1,0 +1,12 @@
+{
+  "name": "model-crew",
+  "description": "Model Crew: per-role models for coding agents",
+  "owner": { "name": "usmanvrtx" },
+  "plugins": [
+    {
+      "name": "model-crew",
+      "source": "./",
+      "description": "Frontier model coordinates, lighter models run review, testing and investigation subagents."
+    }
+  ]
+}
