@@ -69,6 +69,14 @@ permission:
 - `description` is required.
 - Read-only roles get the edit deny rule. Leave it out for `tester`.
 
+## Slash command
+
+OpenCode's `/` menu does not list skills (checked in 2.2.0). You can still
+mention `@model-crew`. To get `/model-crew`, copy
+[commands/model-crew.md](../commands/model-crew.md) from this skill to
+`.opencode/commands/model-crew.md` in the project, or to
+`~/.config/opencode/commands/model-crew.md` for all projects.
+
 ## Reload and verify
 
 - Restart OpenCode after writing the files.

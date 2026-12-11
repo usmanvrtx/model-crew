@@ -3,7 +3,7 @@
 **Your frontier model coordinates. Lighter models do the legwork.**
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-green)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-green)
 
 Model Crew is an [Agent Skill](https://agentskills.io) that gives each kind of
 subagent work (code review, testing, code search) its own model. You answer a
@@ -30,10 +30,10 @@ model.
 npx skills add usmanvrtx/model-crew
 ```
 
-**2. Run it** by telling your agent:
+**2. Run it.** Type `/` in your agent and pick `model-crew`:
 
 ```text
-set up model crew for this project
+/model-crew
 ```
 
 **3. Answer the questions, approve the plan, and commit the new files.**
@@ -43,7 +43,7 @@ set up model crew for this project
 An example setup. The exact wording and file names depend on your coding agent.
 
 ```text
-You:    set up model crew for this project
+You:    /model-crew
 
 Agent:  Which model should coordinate?          → top-tier model
         Keep reviewer, tester, investigator?    → yes
@@ -90,13 +90,21 @@ folder. Your agent's documentation says where that folder is.
 
 ## Usage
 
-Tell your coding agent:
+How you start a skill depends on your coding agent. Use the one it supports:
 
-```text
-set up model crew for this project
-```
+| Style | Type |
+| --- | --- |
+| Slash command | `/model-crew` |
+| Dollar mention | `$model-crew` |
+| At mention | `@model-crew` |
+| Plain sentence | `set up model crew for this project` |
 
-If your agent runs skills by command, use the skill's name, `model-crew`.
+Setup starts straight away. You can add what you want after the name, such as
+`/model-crew change the tester model`.
+
+**No `/model-crew` in the menu?** Some agents don't list skills there. Copy
+[the command file](skills/model-crew/commands/model-crew.md) into your agent's
+commands folder, then restart the agent.
 
 Run it again any time to change models, add a role or drop one. It remembers
 your choices in `.model-crew.json`.
@@ -167,6 +175,7 @@ adds `skills/model-crew/recipes/<agent>.md`.
 ```
 skills/model-crew/
 ├── SKILL.md       the instructions the agent follows
+├── commands/      slash command file for agents that need one
 ├── recipes/       one recipe per agent + INDEX.md support table
 └── references/    role prompts, research checklist
 tests/             consistency checks

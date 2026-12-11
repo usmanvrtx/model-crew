@@ -2,9 +2,10 @@
 name: model-crew
 description: Assigns a model to each kind of work in this project, so a frontier model coordinates and lighter, cheaper models run subagent work such as code review, testing and investigation. Works in any coding agent. It identifies the agent it is running in, follows a bundled recipe or researches that agent's own docs, asks the user which models to use, writes the project config, and verifies it. Use when the user wants different models for subagents, wants to cut token cost, or says "set up model crew".
 license: MIT
+argument-hint: "[what to change]"
 metadata:
   author: model-crew contributors
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Model Crew
@@ -13,6 +14,13 @@ Goal: the main session (the **coordinator**) runs on a frontier model, and each
 subagent role (the **crew**) runs on a model the user picked for that kind of
 work. You do this by writing the project's own agent configuration, so it keeps
 working after this skill is gone and the whole team gets it through git.
+
+## Starting
+
+The user may start this skill with a command (such as `/model-crew`), a mention
+or a sentence. If they add no other request, don't ask what they want to do:
+begin step 1 at once. If `.model-crew.json` exists, follow **Re-runs** under
+step 5. Treat any text after the command as what they want changed.
 
 ## Rules
 
@@ -127,7 +135,10 @@ approve. Stop here until they say yes.
    <!-- model-crew:end -->
    ```
 
-5. Save the choices to `.model-crew.json` in the repo root. For each role,
+5. If the recipe has a **Slash command** section, add that command file to the
+   project so the team can type `/model-crew`. List it in the plan and in
+   `files`. Never overwrite a command file the user wrote.
+6. Save the choices to `.model-crew.json` in the repo root. For each role,
    record its model and the file that defines it, so a re-run knows which agent
    is which even after a rename. `files` lists the agent files this skill
    created. Leave out files the user wrote, even if you changed a model line in

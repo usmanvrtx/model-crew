@@ -95,6 +95,18 @@ class Readme(unittest.TestCase):
         self.assertEqual(re.findall(names, text, re.I), [])
 
 
+class Command(unittest.TestCase):
+    def test_command_file_loads_the_skill(self):
+        text = (SKILL_DIR / "commands/model-crew.md").read_text()
+        self.assertRegex(text, r"^---\ndescription: .+\n---\n")
+        self.assertIn("`model-crew` skill", text)
+
+    def test_readme_badge_matches_version(self):
+        version = json.loads(
+            (ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+        self.assertIn(f"version-{version}-", (ROOT / "README.md").read_text())
+
+
 class Recipes(unittest.TestCase):
     def test_opencode_has_one_permission_style_per_template(self):
         blocks = re.findall(r"```markdown\n(.*?)```", read("opencode.md"), re.S)
