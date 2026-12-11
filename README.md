@@ -2,11 +2,14 @@
 
 **Your frontier model coordinates. Lighter models do the legwork.**
 
-Most coding agents run every subagent (reviews, test runs, codebase searches)
-on the same expensive model you picked for the main session. Model Crew is an
-[Agent Skill](https://agentskills.io) that fixes this. It asks which model
-should coordinate and which lighter model should handle each kind of work,
-then writes your project's own agent config.
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-green)
+
+Model Crew is an [Agent Skill](https://agentskills.io) that gives each kind of
+subagent work (code review, testing, code search) its own model. You answer a
+few questions, and it writes the config into your project. This can lower your
+token costs, because routine work no longer has to run on your most expensive
+model.
 
 ```
             ┌──────────────────────────────┐
@@ -19,73 +22,86 @@ then writes your project's own agent config.
             └──────────┘ └────────┘ └──────────────┘
 ```
 
-## Works in any agent
+## Quick start
 
-The skill doesn't hardcode one tool. It tells the agent running it to:
+**1. Install** (in your project folder, needs Node.js 22.20 or later):
 
-1. Work out which agent it is running in.
-2. Use a bundled **recipe** if one exists (15 agents ship with one), or
-   **research its own docs** if not.
-3. Ask you for the coordinator model and a model for each role.
-4. Show you the planned files and wait for your OK.
-5. Write the config, add a short delegation note to `CLAUDE.md` / `AGENTS.md`,
-   and verify the result.
+```bash
+npx skills add usmanvrtx/model-crew
+```
 
-Everything it writes is plain, committed project config. It keeps working if
-you uninstall the skill, and your whole team gets it through git.
+**2. Run it** by telling your agent:
 
-### Supported agents
+```text
+set up model crew for this project
+```
 
-| Support | Agents |
-| --- | --- |
-| **Full** (recipe included) | Claude Code, OpenAI Codex, OpenCode, Cursor\*, Gemini CLI, GitHub Copilot, Kilo Code, Kiro\*, Goose, Devin CLI, Augment (Auggie), Factory Droid, Qwen Code |
-| **Partial** | Aider (architect, editor and weak models, no subagents), Roo Code (per-mode models, set in the UI only; discontinued May 2026) |
-| **Not supported** | Amp (model set by plugins only), Cline (no per-subagent model) |
-| **Any other agent** | The skill researches the agent's own docs and tells you whether it can be done |
+**3. Answer the questions, approve the plan, and commit the new files.**
 
-\* Cursor: some versions are reported to ignore a subagent's model. Kiro: the
-docs don't confirm that subagents use their own model. The skill warns you
-and asks you to verify.
+## What it looks like
 
-Details and file paths for each agent are in
-[`skills/model-crew/recipes/INDEX.md`](skills/model-crew/recipes/INDEX.md).
+An example setup. The exact wording and file names depend on your coding agent.
 
-## Install
+```text
+You:    set up model crew for this project
 
-**Any agent (recommended, needs Node.js 22.20 or later):**
+Agent:  Which model should coordinate?          → top-tier model
+        Keep reviewer, tester, investigator?    → yes
+        Models for each role?                   → mid, light, lightest
+
+        Plan:
+          coordinator setting                   top-tier model
+          reviewer agent file                   mid model
+          tester agent file                     light model
+          investigator agent file               lightest model
+          project instructions file             delegation note
+          .model-crew.json                      your choices
+        Approve?                                → yes
+```
+
+Nothing is written before you approve.
+
+## Which model does what
+
+| Work | Model tier | Why |
+| --- | --- | --- |
+| Planning, decisions, final edits | Top tier | The hardest thinking |
+| Code review | Mid | Needs good judgment |
+| Writing and running tests | Light | Routine work |
+| Searching code, logs and docs | Lightest | Fast and cheap |
+
+## Installation
+
+### With the skills installer
 
 ```bash
 npx skills add usmanvrtx/model-crew        # this project
 npx skills add usmanvrtx/model-crew -g     # all your projects
 ```
 
-**Claude Code plugin:**
+### Manual
 
 ```bash
-claude plugin marketplace add usmanvrtx/model-crew
-claude plugin install model-crew@model-crew
+git clone https://github.com/usmanvrtx/model-crew.git
 ```
 
-**Manual:** copy `skills/model-crew/` into your agent's skills folder:
+Then copy `model-crew/skills/model-crew/` into your coding agent's skills
+folder. Your agent's documentation says where that folder is.
 
-| Agent | Project folder | Global folder |
-| --- | --- | --- |
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
-| Codex, OpenCode, Cursor, Gemini CLI, Copilot | `.agents/skills/` | see your agent's docs |
+## Usage
 
-## Use
+Tell your coding agent:
 
-In your project, run:
+```text
+set up model crew for this project
+```
 
-- Claude Code: `/model-crew`, or `/model-crew:model-crew` if you installed the plugin
-- Codex: `$model-crew`
-- Anything else: "set up model crew for this project"
+If your agent runs skills by command, use the skill's name, `model-crew`.
 
-Answer the questions, approve the plan, and commit the files. Run it again
-any time you want to change models. It remembers your choices in
-`.model-crew.json`.
+Run it again any time to change models, add a role or drop one. It remembers
+your choices in `.model-crew.json`.
 
-## Default roles
+## Roles
 
 | Role | Job | Edits code? | Suggested tier |
 | --- | --- | --- | --- |
@@ -93,22 +109,54 @@ any time you want to change models. It remembers your choices in
 | `tester` | Writes and runs tests | Test files only | light |
 | `investigator` | Searches code, logs and docs | No | lightest |
 
-You can drop any role or add your own during setup.
+You can drop any role or add your own.
 
-Reviewer and investigator are meant to be read-only. Where an agent gives them
-a shell (as in Claude Code, which they need for `git diff`), that rule is an
-instruction in the prompt, not a hard block.
+These edit limits are instructions in each agent's prompt. Where an agent can
+run shell commands, they are not a hard block.
 
-## Repo layout
+## How it works
 
+1. Works out which agent it is running in.
+2. Uses a bundled **recipe** for that agent, or reads the agent's own docs.
+3. Asks which model should coordinate and which model each role gets.
+4. Shows the files it will create, change or delete, and waits for your OK.
+5. Writes the config and a short delegation note in your project instructions file.
+6. Checks the result.
+
+Everything it writes is plain project config. It keeps working if you uninstall
+the skill, and your team gets it through git.
+
+## Compatibility
+
+Model Crew works with any coding agent that supports Agent Skills and lets you
+choose a model for each subagent. If an agent can't do that, the skill tells
+you before it writes anything.
+
+See [the support index](skills/model-crew/recipes/INDEX.md) for which agents
+have a ready-made recipe. Recipes are written from each agent's documentation
+and have not all been tried inside the agent itself.
+
+## FAQ
+
+**Which model actually ran?** Each recipe says how to check it in your coding
+agent.
+
+**A role is not using its model.** Reload or restart your agent, and check that
+no global setting overrides subagent models.
+
+**I already have an agent called `reviewer`.** It is not overwritten. The skill
+asks whether to change only its model or create `crew-reviewer`.
+
+## Update and uninstall
+
+```bash
+npx skills update model-crew
+npx skills remove model-crew
 ```
-skills/model-crew/
-├── SKILL.md                     the instructions the agent follows
-├── recipes/                     one recipe per agent + INDEX.md support table
-└── references/                  role prompts, research checklist
-.claude-plugin/                  Claude Code plugin + marketplace manifest
-tests/                           consistency checks
-```
+
+Uninstalling the skill leaves your config in place. To undo the setup too,
+delete the files listed in `.model-crew.json`, the block between the
+`model-crew` markers in your instructions file, and any model setting it added.
 
 ## Contributing
 
@@ -116,15 +164,20 @@ The easiest contribution is a recipe for another agent. Run the skill in that
 agent, let it fill in `references/research-checklist.md`, and open a PR that
 adds `skills/model-crew/recipes/<agent>.md`.
 
+```
+skills/model-crew/
+├── SKILL.md       the instructions the agent follows
+├── recipes/       one recipe per agent + INDEX.md support table
+└── references/    role prompts, research checklist
+tests/             consistency checks
+```
+
 Run the checks before you open a PR:
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-To check a real setup in Claude Code (makes model calls), follow the steps in
-`tests/e2e/claude_code_e2e.py`.
-
 ## License
 
-MIT
+[MIT](LICENSE)

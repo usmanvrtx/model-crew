@@ -86,6 +86,15 @@ class SetupFlow(unittest.TestCase):
                 self.assertIn(rule, rerun)
 
 
+class Readme(unittest.TestCase):
+    def test_names_no_specific_agent_or_model(self):
+        text = (ROOT / "README.md").read_text()
+        names = (r"claude|codex|opencode|cursor|gemini|copilot|kilo|kiro|goose|"
+                 r"devin|auggie|factory|qwen|aider|roo code|cline|\bamp\b|"
+                 r"\bopus\b|sonnet|haiku")
+        self.assertEqual(re.findall(names, text, re.I), [])
+
+
 class Recipes(unittest.TestCase):
     def test_opencode_has_one_permission_style_per_template(self):
         blocks = re.findall(r"```markdown\n(.*?)```", read("opencode.md"), re.S)
@@ -99,8 +108,7 @@ class Recipes(unittest.TestCase):
         self.assertIn("beats the file's `model`", " ".join(text.split()))
 
     def test_roo_code_marked_discontinued(self):
-        for text in (read("roo-code.md"), read("INDEX.md"),
-                     (ROOT / "README.md").read_text()):
+        for text in (read("roo-code.md"), read("INDEX.md")):
             self.assertIn("iscontinued", text)
 
 
