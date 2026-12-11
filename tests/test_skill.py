@@ -6,6 +6,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills" / "model-crew"
@@ -36,6 +37,13 @@ class Packaging(unittest.TestCase):
                 if not link.startswith("http"):
                     with self.subTest(page=page.name, link=link):
                         self.assertTrue((page.parent / link).exists())
+
+    def test_readme_images_exist_and_parse(self):
+        images = re.findall(r'<img src="([^"]+)"', (ROOT / "README.md").read_text())
+        self.assertTrue(images)
+        for image in images:
+            with self.subTest(image=image):
+                ElementTree.parse(ROOT / image)
 
     def test_every_recipe_is_indexed(self):
         indexed = set(re.findall(r"\]\(([\w-]+\.md)\)", read("INDEX.md")))
